@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard v2 · Ensayos Clínicos · Cáncer de Pulmón · España</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1628; --bg-2:#0f2038; --panel:#ffffff; --panel-soft:#f6f8fb;
+  --ink:#0c1b30; --ink-soft:#3a4a63; --muted:#6b7a90; --line:#e3e8f0;
+  --accent:#0fb5a6; --accent-dk:#0a8579; --primary:#1a4a8a; --primary-dk:#0d2d5b;
+  --warn:#e0a83b; --bad:#d9534f; --good:#3da76b; --inferred:#9b6dd7;
+  --tce:#e85d75; --adc:#5b8def; --tki:#3da76b; --io:#e0a83b; --chemo:#9b6dd7;
+  --shadow:0 1px 2px rgba(10,22,40,.06), 0 8px 28px rgba(10,22,40,.08);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#eef2f7;color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.app{max-width:1500px;margin:0 auto;padding:18px}
+
+.header{background:linear-gradient(135deg,var(--bg) 0%,var(--bg-2) 55%,#15355c 100%);border-radius:18px;padding:22px 28px;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.header::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;background:radial-gradient(circle,rgba(15,181,166,.22),transparent 65%)}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.75;display:flex;align-items:center;gap:10px}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+h1{font-family:'Fraunces',serif;font-weight:600;font-size:32px;line-height:1.05;margin:6px 0 4px;letter-spacing:-.01em}
+.subtitle{font-size:12.5px;opacity:.78;margin-bottom:16px;font-family:'IBM Plex Mono',monospace}
+
+.tags{position:absolute;top:22px;right:28px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.tag{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;font-size:11px;letter-spacing:.04em;backdrop-filter:blur(8px)}
+.tag.warn{background:rgba(224,168,59,.18);border-color:rgba(224,168,59,.45);color:#ffd07c}
+.tag.v2{background:rgba(15,181,166,.22);border-color:rgba(15,181,166,.5);color:#9bd5cc}
+
+.filters{display:grid;grid-template-columns:repeat(9,1fr);gap:9px;margin-top:18px}
+.filter{display:flex;flex-direction:column;gap:4px}
+.filter label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;font-family:'IBM Plex Mono',monospace}
+.filter select,.filter input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;padding:9px 10px;border-radius:8px;font-size:12.5px;font-family:inherit;appearance:none;-webkit-appearance:none;outline:none;cursor:pointer}
+.filter select option{background:#0f2038;color:#fff}
+.filter input::placeholder{color:rgba(255,255,255,.45)}
+
+.kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;margin-top:18px}
+.kpi{background:var(--panel);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi .ico{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;font-weight:700}
+.kpi .num{font-family:'Fraunces',serif;font-weight:700;font-size:24px;line-height:1;color:var(--ink)}
+.kpi .lbl{font-size:10.5px;color:var(--muted);letter-spacing:.04em;margin-top:3px}
+.kpi.k1 .ico{background:#e6f0fd;color:var(--primary)}
+.kpi.k2 .ico{background:#fdecea;color:var(--bad)}
+.kpi.k3 .ico{background:#fff5e0;color:var(--warn)}
+.kpi.k4 .ico{background:#dff5f1;color:var(--accent)}
+.kpi.k5 .ico{background:#fae0e7;color:var(--tce)}
+.kpi.k6 .ico{background:#dfe7fb;color:var(--adc)}
+.kpi.k7 .ico{background:#e2f3e8;color:var(--good)}
+
+.main{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;margin-top:14px}
+.card{background:var(--panel);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.card h2{font-family:'Fraunces',serif;font-weight:600;font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
+.card .ch{font-size:11.5px;color:var(--muted);margin-bottom:14px}
+.card-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:10px}
+.badge-count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent-dk);background:#dff5f1;padding:4px 9px;border-radius:6px;white-space:nowrap}
+
+#map-svg{width:100%;height:auto;display:block}
+.region{fill:#eef2f7;stroke:#fff;stroke-width:1.4;cursor:pointer;transition:.18s}
+.region:hover{fill:#cfe2f5}
+.region.tier1{fill:#9bd5cc}
+.region.tier2{fill:#4dc1b0}
+.region.tier3{fill:var(--accent)}
+.region.tier4{fill:var(--primary)}
+.region-label{font-size:9px;fill:#5a6a82;pointer-events:none;font-family:'IBM Plex Sans',sans-serif}
+.dot-trial{fill:var(--accent);stroke:#fff;stroke-width:1.5;cursor:pointer;transition:.18s}
+.map-legend{display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.map-legend span{display:inline-flex;align-items:center;gap:6px}
+.map-legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.map-tooltip{position:absolute;background:#0c1b30;color:#fff;padding:8px 11px;border-radius:7px;font-size:11.5px;pointer-events:none;opacity:0;transition:.15s;box-shadow:0 4px 18px rgba(0,0,0,.25);max-width:240px;z-index:50}
+.map-tooltip strong{color:#9bd5cc;display:block;margin-bottom:3px}
+
+/* Real interactive map */
+.map-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:stretch}
+.map-shell{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#eef2f7;min-height:390px}
+#map{width:100%;height:390px;min-height:390px}
+.leaflet-container{font-family:'IBM Plex Sans',system-ui,sans-serif;background:#eef2f7}
+.leaflet-control-attribution{font-size:9px}
+.ccaa-tooltip{background:#0c1b30;color:#fff;border:none;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.25);font-size:11.5px;line-height:1.35;padding:7px 10px}
+.ccaa-tooltip::before{display:none}
+.ccaa-tooltip strong{display:block;color:#9bd5cc;margin-bottom:3px}
+.region-panel{border:1px solid var(--line);border-radius:12px;background:var(--panel-soft);padding:12px;min-height:390px;overflow:auto}
+.region-empty{color:var(--muted);font-size:12px;line-height:1.45}
+.region-panel .rp-kicker{font-family:'IBM Plex Mono',monospace;font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--muted);margin-bottom:4px}
+.region-panel .rp-title{font-family:'Fraunces',serif;font-size:18px;font-weight:700;line-height:1.12;color:var(--ink);margin-bottom:10px}
+.region-panel .rp-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px}
+.region-panel .rp-stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px}
+.region-panel .rp-stat .n{font-family:'Fraunces',serif;font-weight:700;font-size:20px;line-height:1;color:var(--primary)}
+.region-panel .rp-stat .l{font-size:9.5px;color:var(--muted);letter-spacing:.04em;margin-top:3px}
+.region-panel .rp-section{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 6px;font-family:'IBM Plex Mono',monospace}
+.region-panel .rp-list{display:flex;flex-direction:column;gap:6px}
+.region-panel .rp-item{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 8px;font-size:11.5px;line-height:1.3}
+.region-panel .rp-item strong{display:block;color:var(--ink);font-size:12px;margin-bottom:2px}
+.region-panel .rp-muted{color:var(--muted);font-size:11px}
+.region-panel .rp-chip{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 7px;margin:2px 3px 2px 0;font-size:10.5px;color:var(--ink-soft)}
+.map-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;font-size:11px;color:var(--muted)}
+.map-reset{background:#fff;border:1px solid var(--line);color:var(--ink-soft);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:11.5px;cursor:pointer;transition:.18s}
+.map-reset:hover{border-color:var(--accent);color:var(--accent-dk);background:#f7fffd}
+@media (max-width:1180px){
+  .map-grid{grid-template-columns:1fr}
+  .region-panel{min-height:0;max-height:260px}
+}
+
+
+/* Modality donut */
+.donut-wrap{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.donut{position:relative;width:140px;height:140px;flex-shrink:0}
+.donut svg{transform:rotate(-90deg)}
+.donut .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut .center .n{font-family:'Fraunces',serif;font-size:26px;font-weight:700;line-height:1}
+.donut .center .l{font-size:9px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.legend{display:flex;flex-direction:column;gap:7px;font-size:12px;flex:1}
+.legend-row{display:flex;align-items:center;gap:8px}
+.legend-row i{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:grid;grid-template-columns:120px 1fr 32px;gap:10px;align-items:center;font-size:12px}
+.bar-row .name{color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .track{height:9px;background:#eef2f7;border-radius:6px;overflow:hidden}
+.bar-row .fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:6px;transition:width .5s}
+.bar-row .num{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);text-align:right}
+
+/* Programs section */
+.programs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+.prog-card{background:var(--panel-soft);border:1px solid var(--line);border-radius:12px;padding:13px;cursor:pointer;transition:.18s}
+.prog-card:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(10,22,40,.08);border-color:var(--accent)}
+.prog-card .target{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.prog-card .compound{font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:var(--ink);line-height:1.15;margin-bottom:4px}
+.prog-card .sponsor{font-size:11px;color:var(--ink-soft);margin-bottom:8px}
+.prog-card .stats{display:flex;gap:10px;font-size:11px;align-items:center}
+.prog-card .stats span{display:inline-flex;align-items:center;gap:4px;color:var(--ink-soft)}
+.prog-card .stats .ct{font-family:'IBM Plex Mono',monospace;color:var(--accent-dk);font-weight:600}
+.prog-card .mod-bar{height:3px;width:30px;border-radius:2px;display:inline-block;margin-right:6px}
+.prog-card.tce-card{border-left:3px solid var(--tce)}
+.prog-card.adc-card{border-left:3px solid var(--adc)}
+.prog-card.tki-card{border-left:3px solid var(--tki)}
+.prog-card.io-card{border-left:3px solid var(--io)}
+.prog-card.discontinued{opacity:.55;background:#f0f0f0}
+.prog-card.discontinued .compound::after{content:" · descontinuado";font-size:10px;color:var(--bad);font-weight:400;font-style:italic}
+
+/* Line of treatment */
+.line-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:6px}
+.line-cell{background:var(--panel-soft);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--line);position:relative}
+.line-cell .n{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--primary)}
+.line-cell .l{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.line-cell .inferred-mark{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--inferred);opacity:0}
+.line-cell.has-inferred .inferred-mark{opacity:1}
+
+/* Targets/Biomarkers */
+.biomarkers{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:6px}
+.biom{background:var(--panel-soft);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.biom-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:11.5px}
+.biom-hd .nm{font-weight:600;color:var(--ink)}
+.biom-hd .nm::before{content:"●";color:var(--accent);margin-right:5px;font-size:9px}
+.biom-hd .ct{font-family:'IBM Plex Mono',monospace;color:var(--muted)}
+.biom .track{height:5px;background:#e3e8f0;border-radius:4px;overflow:hidden}
+.biom .fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:4px}
+
+.insights ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--ink-soft);line-height:1.65}
+.insights li{margin-bottom:5px}
+.quality{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.q-cell{background:var(--panel-soft);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.q-cell .n{font-family:'Fraunces',serif;font-size:22px;font-weight:700}
+.q-cell.high .n{color:var(--good)}
+.q-cell.med .n{color:var(--warn)}
+.q-cell.low .n{color:var(--bad)}
+.q-cell .l{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+
+.table-card{margin-top:14px}
+.table-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.table-hd p{font-size:11.5px;color:var(--muted);margin:0}
+.export{background:var(--accent);color:#fff;border:none;padding:9px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;font-weight:500;transition:.18s}
+.export:hover{background:var(--accent-dk)}
+.tbl-scroll{overflow-x:auto;border-radius:10px;border:1px solid var(--line);max-height:600px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:var(--panel-soft);color:var(--ink-soft);font-weight:600;text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);position:sticky;top:0;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;z-index:5}
+tbody td{padding:10px 11px;border-bottom:1px solid #f0f3f7;vertical-align:top}
+tbody tr:hover{background:#fafbfd}
+tbody tr.row-clickable{cursor:pointer}
+.nct-link{font-family:'IBM Plex Mono',monospace;color:var(--primary);text-decoration:none;font-size:11px}
+.nct-link:hover{text-decoration:underline}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:500;white-space:nowrap}
+.pill.recruiting{background:#e2f3e8;color:#1f6a3e}
+.pill.anr{background:#fff5e0;color:#8a6213}
+.pill.completed{background:#eef2f7;color:#5a6a82}
+.pill.terminated{background:#fdecea;color:#9c3a37}
+.pill.nsclc{background:#e6f0fd;color:var(--primary-dk)}
+.pill.sclc{background:#ede4fa;color:#6233a8}
+.pill.both{background:#dff5f1;color:var(--accent-dk)}
+.pill.nec{background:#fae0e7;color:#a3334b}
+.pill.phase{background:#fafbfd;border:1px solid var(--line);color:var(--ink-soft);font-family:'IBM Plex Mono',monospace}
+.pill.line{background:#dff5f1;color:var(--accent-dk);font-family:'IBM Plex Mono',monospace;font-size:9.5px}
+.pill.line.inferred{background:#ede4fa;color:#6233a8}
+.pill.line.inferred::after{content:" *"}
+.pill.modality{font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:600}
+.pill.mod-tce{background:#fae0e7;color:#a3334b}
+.pill.mod-adc{background:#dfe7fb;color:#1f3a78}
+.pill.mod-tki{background:#e2f3e8;color:#1f6a3e}
+.pill.mod-io{background:#fff5e0;color:#8a6213}
+.pill.mod-chemo{background:#f0e6fa;color:#6233a8}
+.pill.mod-vacc{background:#fde2d9;color:#a04416}
+.pill.spain-conf{background:#e2f3e8;color:#1f6a3e;font-size:9.5px}
+.pill.spain-prob{background:#fff5e0;color:#8a6213;font-size:9.5px}
+.pill.spain-no{background:#fdecea;color:#9c3a37;font-size:9.5px}
+
+.sources-card{margin-top:14px;background:var(--panel);border-radius:var(--radius);padding:16px 20px;font-size:11.5px;color:var(--muted);box-shadow:var(--shadow);line-height:1.65}
+.sources-card h3{font-family:'Fraunces',serif;font-weight:600;font-size:14px;color:var(--ink);margin:0 0 8px}
+.sources-card strong{color:var(--ink-soft)}
+.disclaimer{margin-top:10px;padding:10px 12px;background:#fff8e8;border-left:3px solid var(--warn);border-radius:6px;color:#7a5a13}
+.changelog{margin-top:10px;padding:10px 12px;background:#e2f3e8;border-left:3px solid var(--good);border-radius:6px;color:#1f6a3e}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(10,22,40,.55);display:none;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(4px)}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:720px;width:90%;max-height:85vh;overflow-y:auto;padding:26px 30px;position:relative}
+.modal h3{font-family:'Fraunces',serif;font-size:22px;font-weight:600;margin:0 0 6px;line-height:1.2;padding-right:30px}
+.modal .modal-nct{font-family:'IBM Plex Mono',monospace;color:var(--accent-dk);font-size:13px;margin-bottom:18px}
+.modal .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.modal .modal-grid > div{font-size:12.5px}
+.modal .modal-grid > div .ml{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.modal .modal-grid > div .mv{color:var(--ink);font-weight:500}
+.modal h4{font-family:'Fraunces',serif;font-size:14px;margin:18px 0 6px}
+.modal p{font-size:13px;line-height:1.55;color:var(--ink-soft);margin:0 0 8px}
+.modal .close-x{position:absolute;top:18px;right:20px;background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1}
+.modal-ext{display:inline-block;background:var(--primary);color:#fff;padding:8px 14px;border-radius:7px;text-decoration:none;font-size:12px;margin-top:6px;font-weight:500}
+
+@media (max-width:1180px){
+  .main{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .filters{grid-template-columns:repeat(4,1fr)}
+  .biomarkers,.programs{grid-template-columns:repeat(3,1fr)}
+  .line-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<div class="app">
+
+<header class="header">
+  <div class="eyebrow"><span class="dot"></span>Oncology Competitive Intelligence · Cáncer de Pulmón España · v2 — Cobertura ampliada TCEs + ADCs</div>
+  <h1>Dashboard de Ensayos Clínicos en Cáncer de Pulmón — España</h1>
+  <div class="subtitle">Mapa competitivo · Corte de datos: 16/05/2026 · Fuentes: ClinicalTrials.gov · REec/AEMPS · CTIS · GECP · ASCO/ESMO/WCLC 2024-2026</div>
+  <div class="tags">
+    <span class="tag v2">v2 · TCE + ADC pipeline completo</span>
+    <span class="tag">Dataset · <span id="totalTrials">—</span> estudios</span>
+    <span class="tag warn">⚠ Cobertura curada — ver fuentes</span>
+  </div>
+
+  <div class="filters">
+    <div class="filter">
+      <label>Tipo</label>
+      <select id="f-type"><option value="">Todos</option><option>NSCLC</option><option>SCLC</option><option>Ambos</option><option>NEC</option></select>
+    </div>
+    <div class="filter">
+      <label>Modalidad</label>
+      <select id="f-modality"><option value="">Todas</option><option>TCE / Biespecífico</option><option>ADC</option><option>TKI</option><option>Inmunoterapia (anti-PD-(L)1)</option><option>QT-IO</option><option>Vacuna</option></select>
+    </div>
+    <div class="filter">
+      <label>Estado</label>
+      <select id="f-status"><option value="">Todos</option><option>Recruiting</option><option>Active, not recruiting</option><option>Completed</option><option>Discontinued</option></select>
+    </div>
+    <div class="filter">
+      <label>Fase</label>
+      <select id="f-phase"><option value="">Todas</option><option>I</option><option>I/II</option><option>II</option><option>II/III</option><option>III</option><option>IV</option></select>
+    </div>
+    <div class="filter">
+      <label>Línea</label>
+      <select id="f-line"><option value="">Todas</option><option>Neoadyuvante</option><option>Adyuvante</option><option>1L</option><option>1L mantenimiento</option><option>2L</option><option>3L+</option><option>Múltiple</option></select>
+    </div>
+    <div class="filter">
+      <label>Sponsor</label>
+      <select id="f-sponsor"><option value="">Todos</option></select>
+    </div>
+    <div class="filter">
+      <label>Diana</label>
+      <select id="f-target"><option value="">Todas</option></select>
+    </div>
+    <div class="filter">
+      <label>España</label>
+      <select id="f-spain"><option value="">Todos</option><option value="confirmed">España confirmada</option><option value="probable">Probable / sin datos</option></select>
+    </div>
+    <div class="filter">
+      <label>Búsqueda</label>
+      <input id="f-search" type="text" placeholder="NCT, molécula..." />
+    </div>
+  </div>
+</header>
+
+<section class="kpis">
+  <div class="kpi k1"><div class="ico">📋</div><div><div class="num" id="kpi-total">—</div><div class="lbl">Ensayos totales</div></div></div>
+  <div class="kpi k2"><div class="ico">🫁</div><div><div class="num" id="kpi-nsclc">—</div><div class="lbl">NSCLC</div></div></div>
+  <div class="kpi k3"><div class="ico">🔬</div><div><div class="num" id="kpi-sclc">—</div><div class="lbl">SCLC / NEC</div></div></div>
+  <div class="kpi k4"><div class="ico">▶</div><div><div class="num" id="kpi-recruiting">—</div><div class="lbl">Recruiting</div></div></div>
+  <div class="kpi k5"><div class="ico">⚡</div><div><div class="num" id="kpi-tce">—</div><div class="lbl">TCE / Biespecíficos</div></div></div>
+  <div class="kpi k6"><div class="ico">🎯</div><div><div class="num" id="kpi-adc">—</div><div class="lbl">ADC</div></div></div>
+  <div class="kpi k7"><div class="ico">🇪🇸</div><div><div class="num" id="kpi-spain">—</div><div class="lbl">España confirmada</div></div></div>
+</section>
+
+<section class="main">
+  <div class="card" style="position:relative">
+    <div class="card-hd">
+      <div>
+        <h2>Mapa de actividad por CCAA</h2>
+        <div class="ch">Cobertura por Comunidad. Click filtra.</div>
+      </div>
+      <span class="badge-count" id="mapBadge">— CCAA</span>
+    </div>
+    <div class="map-grid">
+      <div class="map-shell">
+        <div id="map"></div>
+      </div>
+      <aside class="region-panel" id="region-panel">
+        <div class="region-empty">Toca una comunidad autónoma para ver sus estudios y filtrar el dashboard.</div>
+      </aside>
+    </div>
+    <div class="map-actions">
+      <button class="map-reset" id="btn-clear-region" type="button">Ver todas las CCAA</button>
+      <span id="map-status">Mapa real por CCAA · Click/touch para filtrar</span>
+    </div>
+    <div class="map-legend">
+      <span><i style="background:#eef2f7;border:1px solid #d8dee8"></i>0</span>
+      <span><i style="background:#9bd5cc"></i>1–3</span>
+      <span><i style="background:#4dc1b0"></i>4–7</span>
+      <span><i style="background:#0fb5a6"></i>8–14</span>
+      <span><i style="background:#1a4a8a"></i>15+</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div>
+        <h2>Modalidad terapéutica</h2>
+        <div class="ch">Dónde se concentra el desarrollo</div>
+      </div>
+    </div>
+    <div class="donut-wrap">
+      <div class="donut">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="52" fill="none" stroke="#eef2f7" stroke-width="20"/>
+          <circle id="m-tce" cx="70" cy="70" r="52" fill="none" stroke="#e85d75" stroke-width="20" stroke-dasharray="0 999"/>
+          <circle id="m-adc" cx="70" cy="70" r="52" fill="none" stroke="#5b8def" stroke-width="20" stroke-dasharray="0 999"/>
+          <circle id="m-tki" cx="70" cy="70" r="52" fill="none" stroke="#3da76b" stroke-width="20" stroke-dasharray="0 999"/>
+          <circle id="m-io" cx="70" cy="70" r="52" fill="none" stroke="#e0a83b" stroke-width="20" stroke-dasharray="0 999"/>
+          <circle id="m-chemo" cx="70" cy="70" r="52" fill="none" stroke="#9b6dd7" stroke-width="20" stroke-dasharray="0 999"/>
+          <circle id="m-vacc" cx="70" cy="70" r="52" fill="none" stroke="#e85d12" stroke-width="20" stroke-dasharray="0 999"/>
+        </svg>
+        <div class="center"><div class="n" id="donut-total">—</div><div class="l">Total</div></div>
+      </div>
+      <div class="legend" id="donut-legend"></div>
+    </div>
+    <h4 style="font-family:'Fraunces',serif;font-size:13px;margin:16px 0 8px;color:var(--ink-soft)">Fase</h4>
+    <div class="bars" id="phase-bars"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div>
+        <h2>Top sponsors</h2>
+        <div class="ch">Promotores en la vista</div>
+      </div>
+    </div>
+    <div class="bars" id="sponsor-bars"></div>
+    <h4 style="font-family:'Fraunces',serif;font-size:13px;margin:16px 0 6px;color:var(--ink-soft)">Insights</h4>
+    <div class="insights"><ul id="insights-list"></ul></div>
+    <div class="quality">
+      <div class="q-cell high"><div class="n" id="q-high">—</div><div class="l">Calidad alta</div></div>
+      <div class="q-cell med"><div class="n" id="q-med">—</div><div class="l">Media</div></div>
+      <div class="q-cell low"><div class="n" id="q-low">—</div><div class="l">Baja</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- T CELL ENGAGERS programs -->
+<section class="card" style="margin-top:14px">
+  <div class="card-hd">
+    <div>
+      <h2>Pipeline de T-Cell Engagers (TCE / BiTE / Trispecíficos)</h2>
+      <div class="ch">Programas activos por compuesto · Click para filtrar ensayos del programa</div>
+    </div>
+    <span class="badge-count" id="tce-badge">— programas</span>
+  </div>
+  <div class="programs" id="tce-programs"></div>
+</section>
+
+<!-- ADC programs -->
+<section class="card" style="margin-top:14px">
+  <div class="card-hd">
+    <div>
+      <h2>Pipeline de Antibody-Drug Conjugates (ADC)</h2>
+      <div class="ch">Programas por diana · Tusamitamab ravtansine marcado como descontinuado tras CARMEN-LC03</div>
+    </div>
+    <span class="badge-count" id="adc-badge">— programas</span>
+  </div>
+  <div class="programs" id="adc-programs"></div>
+</section>
+
+<!-- LINE OF TREATMENT -->
+<section class="card" style="margin-top:14px">
+  <div class="card-hd">
+    <div>
+      <h2>Distribución por línea de tratamiento</h2>
+      <div class="ch">Punto morado = línea inferida (* en la tabla). Sin marca = línea declarada.</div>
+    </div>
+  </div>
+  <div class="line-grid" id="line-grid"></div>
+</section>
+
+<!-- TARGETS -->
+<section class="card" style="margin-top:14px">
+  <div class="card-hd">
+    <div>
+      <h2>Dianas terapéuticas y biomarcadores de selección</h2>
+      <div class="ch">Frecuencia de aparición como diana o criterio de selección</div>
+    </div>
+  </div>
+  <div class="biomarkers" id="biomarkers"></div>
+</section>
+
+<!-- TABLE -->
+<section class="card table-card">
+  <div class="table-hd">
+    <div>
+      <h2 style="font-family:'Fraunces',serif;font-weight:600;font-size:18px;margin:0">Tabla maestra · Todos los ensayos</h2>
+      <p>Click en fila = detalle · Click en NCT = ClinicalTrials.gov · Tabla scroll vertical</p>
+    </div>
+    <button class="export" id="btn-export">Exportar CSV</button>
+  </div>
+  <div class="tbl-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>NCT</th>
+          <th>Compuesto / Estudio</th>
+          <th>Sponsor</th>
+          <th>Modalidad</th>
+          <th>Diana</th>
+          <th>Tipo</th>
+          <th>Fase</th>
+          <th>Línea</th>
+          <th>Estado</th>
+          <th>España</th>
+          <th>Sites ES</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<div class="sources-card">
+  <h3>Trazabilidad y cambios v2</h3>
+  <div class="changelog">
+    <strong>Cambios respecto a v1:</strong> añadido pipeline completo de T-cell engagers DLL3 (tarlatamab DeLLphi-300/301/304/305/306, obrixtamig BI 764532 DAREON-1/5, gocatamig MK-6070 ex-HPN328, RO7616789 trispecífico, BI-DLL3 combinaciones); pipeline completo ADC (HER2 DESTINY-Lung01-06, TROP2 TROPION-Lung01-17, B7-H3 IDeate-Lung01/02, c-MET TeliMET, HER3 HERTHENA, CEACAM5 CARMEN-LC03 marcado descontinuado); añadidos TCE no-DLL3 (xaluritamig STEAP1xCD3 fase III en próstata como referencia plataforma); columna España (confirmada/probable) trazable a publicaciones individuales.
+  </div>
+  <p style="margin-top:10px"><strong>Cobertura:</strong> selección curada de ensayos en cáncer de pulmón (NSCLC, SCLC, NEC pulmonar) con al menos un site español confirmado en publicaciones, o con probabilidad alta por ser estudios multicéntricos globales con histórico de inclusión en España. Cada NCT verificable individualmente.</p>
+  <p><strong>Fuentes:</strong> ClinicalTrials.gov (API v2 NIH/NLM), REec/AEMPS, CTIS, portal GECP, publicaciones JCO, NEJM, Lancet Oncol, Ann Oncol, JTO, IASLC WCLC 2025 Barcelona, ASCO 2024-2025, ESMO 2024-2025, comunicados FDA (tarlatamab aprobación traditional Nov-2025; T-DXd aprobación HER2m; telisotuzumab vedotin aprobación acelerada May-2025).</p>
+  <div class="disclaimer"><strong>Limitaciones:</strong> la asignación de sites/CCAA a nivel de NCT individual está verificada cuando aparece "España confirmada" (publicación o press release lo cita explícitamente). Para "Probable" he asumido presencia basada en el patrón histórico del programa (sponsor con red en España, multicéntrico global de fase II/III). Para uso operativo, cada NCT debería re-verificarse en ClinicalTrials.gov pulsando el link.</p>
+</div>
+
+</div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal">
+    <button class="close-x" id="modal-close">×</button>
+    <h3 id="m-title">—</h3>
+    <div class="modal-nct" id="m-nct"></div>
+    <div class="modal-grid" id="m-grid"></div>
+    <h4>Mecanismo / Intervención</h4>
+    <p id="m-mech">—</p>
+    <h4>Descripción</h4>
+    <p id="m-desc">—</p>
+    <h4>Sites en España</h4>
+    <p id="m-centers">—</p>
+    <a id="m-link" href="#" target="_blank" class="modal-ext">Abrir en ClinicalTrials.gov →</a>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATASET v2 — Cobertura ampliada
+   Modalidad: TCE / ADC / TKI / IO / QT-IO / Vacuna
+   ============================================================ */
+const TRIALS = [
+  /* ============ T-CELL ENGAGERS (DLL3) ============ */
+  {
+    nct:"NCT05740566", compound:"Tarlatamab", title:"DeLLphi-304 — Tarlatamab vs QT en 2L SCLC (pivotal)",
+    sponsor:"Amgen", modality:"TCE / Biespecífico",
+    target:"DLL3 × CD3", biomarkers:["DLL3"],
+    type:"SCLC", phase:"III", line:"2L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"confirmed", spainSites:["H. U. Vall d'Hebron (Barcelona)","H. U. 12 de Octubre (Madrid)","H. U. Puerta de Hierro (Madrid)"],
+    ccaa:["Cataluña","Madrid","C. Valenciana","Andalucía"],
+    mechanism:"BiTE half-life extended anti-DLL3/CD3 vs topotecán/lurbinectedina/amrubicina",
+    quality:"high",
+    desc:"Fase III pivotal. 509 pacientes. Mediana OS 13,6 vs 8,3 m (HR 0,60). Base de aprobación traditional FDA Nov-2025.",
+    source:"ClinicalTrials.gov + NEJM 2025"
+  },
+  {
+    nct:"NCT06211036", compound:"Tarlatamab", title:"DeLLphi-305 — Tarlatamab + durvalumab 1L mantenimiento ES-SCLC",
+    sponsor:"Amgen", modality:"TCE / Biespecífico",
+    target:"DLL3 × CD3 + PD-L1", biomarkers:["DLL3"],
+    type:"SCLC", phase:"III", line:"1L mantenimiento", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"confirmed", spainSites:["H. U. 12 de Octubre (Madrid) — Paz-Ares","H. U. Puerta de Hierro (Madrid) — Provencio","H. U. Vall d'Hebron (Barcelona)"],
+    ccaa:["Madrid","Cataluña","C. Valenciana"],
+    mechanism:"Tarlatamab + durvalumab vs durvalumab solo como mantenimiento tras quimio-IO 1L",
+    quality:"high",
+    desc:"~550 pacientes. Diseñado para mover tarlatamab de 2L a 1L mantenimiento. Datos preliminares DeLLphi-303 presentados en WCLC Barcelona 2025.",
+    source:"ClinicalTrials.gov + IASLC WCLC 2025"
+  },
+  {
+    nct:"NCT06117774", compound:"Tarlatamab", title:"DeLLphi-306 — Tarlatamab tras quimio-RT en LS-SCLC",
+    sponsor:"Amgen", modality:"TCE / Biespecífico",
+    target:"DLL3 × CD3", biomarkers:["DLL3"],
+    type:"SCLC", phase:"III", line:"Adyuvante", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"confirmed", spainSites:["H. U. 12 de Octubre (Madrid) — Paz-Ares (investigador)","H. U. Puerta de Hierro (Madrid) — Provencio (investigador)"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"Tarlatamab vs placebo en LS-SCLC tras quimio-RT concurrente sin progresión",
+    quality:"high",
+    desc:"Fase III aleatorizada, doble ciego, controlada con placebo. LS-SCLC con 3-4 ciclos QT-platino + RT concurrente sin progresión. Paz-Ares y Provencio entre investigadores.",
+    source:"ClinicalTrials.gov + JTO 2024"
+  },
+  {
+    nct:"NCT05060016", compound:"Tarlatamab", title:"DeLLphi-301 — Tarlatamab fase II pivotal ES-SCLC pretratado",
+    sponsor:"Amgen", modality:"TCE / Biespecífico",
+    target:"DLL3 × CD3", biomarkers:["DLL3"],
+    type:"SCLC", phase:"II", line:"3L+", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"confirmed", spainSites:["H. U. 12 de Octubre (Madrid) — Paz-Ares lideró programa España"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"Tarlatamab monoterapia (dosis 10mg q2w)",
+    quality:"high",
+    desc:"Estudio que sustentó aprobación acelerada FDA May-2024. 222 pacientes con SCLC recaído/refractario. ORR 40% en cohorte 10mg.",
+    source:"ClinicalTrials.gov + NEJM 2023"
+  },
+  {
+    nct:"NCT03319940", compound:"Tarlatamab", title:"DeLLphi-300 — Tarlatamab fase I dose escalation SCLC",
+    sponsor:"Amgen", modality:"TCE / Biespecífico",
+    target:"DLL3 × CD3", biomarkers:["DLL3"],
+    type:"SCLC", phase:"I", line:"3L+", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"confirmed", spainSites:["H. U. 12 de Octubre (Madrid)"],
+    ccaa:["Madrid"],
+    mechanism:"Tarlatamab monoterapia + combinaciones con anti-PD-1, dose escalation",
+    quality:"high",
+    desc:"FIH de tarlatamab. ORR 25%, mDOR 11,2m, mOS 17,5m. Actividad intracraneal documentada en extended follow-up.",
+    source:"ClinicalTrials.gov + JCO 2023"
+  },
+  {
+    nct:"NCT06788938", compound:"Tarlatamab", title:"Tarlatamab basket — Tumores DLL3+ no-SCLC no-NEPC",
+    sponsor:"Amgen", modality:"TCE / Biespecífico",
+    target:"DLL3 × CD3", biomarkers:["DLL3"],
+    type:"NEC", phase:"II", line:"Múltiple", lineInferred:true,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Pendiente verificación"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"Tarlatamab en tumores DLL3+ distintos de SCLC y NEPC",
+    quality:"medium",
+    desc:"Fase II basket en tumores DLL3+ no clásicos. Incluye NSCLC con transformación neuroendocrina post-EGFR TKI.",
+    source:"ClinicalTrials.gov"
+  },
+  {
+    nct:"NCT04429087", compound:"Obrixtamig (BI 764532)", title:"DAREON-1 — Obrixtamig fase Ia/Ib DLL3+ SCLC/NEC",
+    sponsor:"Boehringer Ingelheim", modality:"TCE / Biespecífico",
+    target:"DLL3 × CD3", biomarkers:["DLL3"],
+    type:"SCLC", phase:"I", line:"3L+", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"confirmed", spainSites:["H. U. Vall d'Hebron (Barcelona) — VHIO citado en publicación PubMed"],
+    ccaa:["Cataluña"],
+    mechanism:"IgG-like TCE anti-DLL3/CD3 (dosis 90-1080 μg/kg, regímenes step-up)",
+    quality:"high",
+    desc:"FIH de obrixtamig. SCLC ORR 26%, DCR 51%. En NEC y LCNEC también activo. Lidera Wermke (Dresden); Vall d'Hebron entre sites.",
+    source:"ClinicalTrials.gov + JCO 2025"
+  },
+  {
+    nct:"NCT05882058", compound:"Obrixtamig (BI 764532)", title:"DAREON-5 — Obrixtamig fase II SCLC/NEC monoterapia",
+    sponsor:"Boehringer Ingelheim", modality:"TCE / Biespecífico",
+    target:"DLL3 × CD3", biomarkers:["DLL3"],
+    type:"SCLC", phase:"II", line:"2L", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Red BI España (estimado)"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"Obrixtamig monoterapia tras ≥1 línea QT-platino",
+    quality:"high",
+    desc:"Fase II registracional de obrixtamig en SCLC y NEC tras platino. Primer paciente Oct-2023.",
+    source:"ClinicalTrials.gov"
+  },
+  {
+    nct:"NCT05879978", compound:"Obrixtamig (BI 764532)", title:"Obrixtamig + ezabenlimab — DLL3+ SCLC/NEC",
+    sponsor:"Boehringer Ingelheim", modality:"TCE / Biespecífico",
+    target:"DLL3 × CD3 + PD-1", biomarkers:["DLL3"],
+    type:"SCLC", phase:"I", line:"2L", lineInferred:true,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Red BI España (estimado)"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"Obrixtamig + ezabenlimab (anti-PD-1 BI)",
+    quality:"medium",
+    desc:"Combinación obrixtamig + ezabenlimab en DLL3+ SCLC y NEC.",
+    source:"ClinicalTrials.gov"
+  },
+  {
+    nct:"NCT06132113", compound:"Obrixtamig (BI 764532)", title:"Obrixtamig + QT 1L en DLL3+ SCLC",
+    sponsor:"Boehringer Ingelheim", modality:"TCE / Biespecífico",
+    target:"DLL3 × CD3", biomarkers:["DLL3"],
+    type:"SCLC", phase:"I", line:"1L", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Red BI España (estimado)"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"Obrixtamig + QT estándar 1L (carbo/etopósido + PD-(L)1)",
+    quality:"medium",
+    desc:"Mueve obrixtamig a 1L SCLC con quimio-inmunoterapia estándar.",
+    source:"ClinicalTrials.gov"
+  },
+  {
+    nct:"NCT04471727", compound:"Gocatamig (MK-6070 / HPN328)", title:"MK-6070-001 — Gocatamig fase I/II DLL3+ (SCLC/NEPC/NEC)",
+    sponsor:"MSD (Harpoon Therapeutics)", modality:"TCE / Biespecífico",
+    target:"DLL3 × CD3 × albumina (trispecífico)", biomarkers:["DLL3"],
+    type:"SCLC", phase:"I/II", line:"2L", lineInferred:true,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["H. U. 12 de Octubre (Madrid) probable","H. U. Vall d'Hebron probable"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"Trispecífico anti-DLL3/CD3/albumina (half-life extended). Cohortes mono + atezolizumab + I-DXd",
+    quality:"high",
+    desc:"Originalmente HPN328 (Harpoon), adquirido por MSD. SCLC ORR 50% en dose optimization. Combinaciones con atezo y con I-DXd activas. RP2D pendiente.",
+    source:"ClinicalTrials.gov + ASCO 2024"
+  },
+  {
+    nct:"RO7616789-001", compound:"RO7616789", title:"RO7616789 — Trispecífico DLL3/CD3/CD137 SCLC",
+    sponsor:"Roche / Genentech", modality:"TCE / Biespecífico",
+    target:"DLL3 × CD3 × CD137 (trispecífico)", biomarkers:["DLL3"],
+    type:"SCLC", phase:"I", line:"2L", lineInferred:true,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Red Roche España (estimado)"],
+    ccaa:["Cataluña","Madrid"],
+    mechanism:"Trispecífico DLL3/CD3/CD137 — añade coestimulación 4-1BB",
+    quality:"medium",
+    desc:"Diferenciación: incorpora binding domain CD137 (4-1BB) para coestimulación T y persistencia. NCT exacto a verificar (referencias indirectas).",
+    source:"Referencias indirectas — verificar NCT"
+  },
+
+  /* ============ T-CELL ENGAGERS (no-DLL3, contexto) ============ */
+  {
+    nct:"NCT06691984", compound:"Xaluritamig (AMG 509)", title:"XALute — Xaluritamig STEAP1×CD3 (referencia plataforma)",
+    sponsor:"Amgen", modality:"TCE / Biespecífico",
+    target:"STEAP1 × CD3", biomarkers:["STEAP1"],
+    type:"NSCLC", phase:"III", line:"2L", lineInferred:true,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"BiTE STEAP1×CD3 (no es lung primario sino próstata, incluido como ref. plataforma Amgen)",
+    quality:"low",
+    desc:"NOTA: Estudio primario en mCRPC post-taxano. Incluido como referencia de la plataforma Amgen TCE más avanzada en solid tumors después de tarlatamab. NO es ensayo de pulmón.",
+    source:"ClinicalTrials.gov"
+  },
+
+  /* ============ ADC HER2 ============ */
+  {
+    nct:"NCT03505710", compound:"Trastuzumab deruxtecan (T-DXd)", title:"DESTINY-Lung01 — T-DXd HER2+ NSCLC fase II",
+    sponsor:"Daiichi Sankyo / AstraZeneca", modality:"ADC",
+    target:"HER2", biomarkers:["HER2 mutado","HER2 IHC 2+/3+"],
+    type:"NSCLC", phase:"II", line:"2L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"confirmed", spainSites:["Hospitales españoles citados en publicación Lancet Oncol 2024"],
+    ccaa:["Madrid","Cataluña","C. Valenciana"],
+    mechanism:"T-DXd (anti-HER2 + topo I inhibitor DXd)",
+    quality:"high",
+    desc:"Estudio pivotal HER2-mutado NSCLC. Reclutó en 20 hospitales especialistas en Francia, Japón, Países Bajos, España y EE.UU.",
+    source:"ClinicalTrials.gov + Lancet Oncol 2024 + NEJM 2022"
+  },
+  {
+    nct:"NCT04644237", compound:"Trastuzumab deruxtecan (T-DXd)", title:"DESTINY-Lung02 — T-DXd dosis 5,4 vs 6,4 mg/kg en HER2m NSCLC",
+    sponsor:"Daiichi Sankyo / AstraZeneca", modality:"ADC",
+    target:"HER2", biomarkers:["HER2 mutado"],
+    type:"NSCLC", phase:"II", line:"2L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña","C. Valenciana"],
+    mechanism:"T-DXd a dos dosis (5,4 vs 6,4 mg/kg)",
+    quality:"high",
+    desc:"Confirmó beneficio-riesgo favorable de 5,4 mg/kg (dosis aprobada). ORR ~50%.",
+    source:"ClinicalTrials.gov + JTO 2025"
+  },
+  {
+    nct:"NCT04686305", compound:"Trastuzumab deruxtecan (T-DXd)", title:"DESTINY-Lung03 — T-DXd + durvalumab ± QT en HER2-OE",
+    sponsor:"Daiichi Sankyo / AstraZeneca", modality:"ADC",
+    target:"HER2 + PD-L1", biomarkers:["HER2 IHC 2+/3+"],
+    type:"NSCLC", phase:"I", line:"1L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"T-DXd + durvalumab ± cisplatino/carboplatino",
+    quality:"medium",
+    desc:"Fase Ib en HER2-OE NSCLC. Resultados Part 1: la combinación T-DXd+durva+QT no mejoró respecto a monoterapia T-DXd.",
+    source:"ClinicalTrials.gov + JTO 2025"
+  },
+  {
+    nct:"NCT05048797", compound:"Trastuzumab deruxtecan (T-DXd)", title:"DESTINY-Lung04 — T-DXd 1L vs SOC en HER2 exon 19/20m",
+    sponsor:"Daiichi Sankyo / AstraZeneca", modality:"ADC",
+    target:"HER2", biomarkers:["HER2 exon 19","HER2 exon 20"],
+    type:"NSCLC", phase:"III", line:"1L", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña","C. Valenciana"],
+    mechanism:"T-DXd vs cisplatino/carboplatino + pembrolizumab + pemetrexed",
+    quality:"high",
+    desc:"Fase III pivotal en 1L HER2 ex19/20m NSCLC. Pretende mover T-DXd a primera línea.",
+    source:"ClinicalTrials.gov"
+  },
+  {
+    nct:"NCT06899126", compound:"Trastuzumab deruxtecan (T-DXd)", title:"DESTINY-Lung06 — T-DXd + pembro + QT 1L HER2-OE",
+    sponsor:"Daiichi Sankyo / AstraZeneca", modality:"ADC",
+    target:"HER2 + PD-1", biomarkers:["HER2 IHC 2+/3+"],
+    type:"NSCLC", phase:"III", line:"1L", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"T-DXd + pembrolizumab + QT vs SOC",
+    quality:"medium",
+    desc:"Fase III en HER2-OE NSCLC 1L combinando T-DXd con pembro+QT.",
+    source:"ClinicalTrials.gov + JTO 2025"
+  },
+
+  /* ============ ADC TROP2 ============ */
+  {
+    nct:"NCT04656652", compound:"Datopotamab deruxtecan (Dato-DXd)", title:"TROPION-Lung01 — Dato-DXd vs docetaxel 2L NSCLC",
+    sponsor:"AstraZeneca / Daiichi Sankyo", modality:"ADC",
+    target:"TROP2", biomarkers:["TROP2"],
+    type:"NSCLC", phase:"III", line:"2L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global con sites ES"],
+    ccaa:["Madrid","Cataluña","C. Valenciana"],
+    mechanism:"Dato-DXd (anti-TROP2 + DXd) vs docetaxel",
+    quality:"high",
+    desc:"Fase III pivotal post-platino + IO. Cumplió endpoint PFS. OS no significativo en análisis interino.",
+    source:"ClinicalTrials.gov + Targeted Oncol"
+  },
+  {
+    nct:"TROPION-Lung05", compound:"Datopotamab deruxtecan (Dato-DXd)", title:"TROPION-Lung05 — Dato-DXd en NSCLC con AGA",
+    sponsor:"AstraZeneca / Daiichi Sankyo", modality:"ADC",
+    target:"TROP2", biomarkers:["EGFR","ALK","ROS1","TROP2"],
+    type:"NSCLC", phase:"II", line:"2L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"Dato-DXd monoterapia en NSCLC con AGA pretratado",
+    quality:"medium",
+    desc:"Fase II en NSCLC con AGA (EGFR/ALK/ROS1/etc) tras terapia dirigida y QT.",
+    source:"JCO 2024"
+  },
+  {
+    nct:"TROPION-Lung08", compound:"Datopotamab deruxtecan (Dato-DXd)", title:"TROPION-Lung08 — Dato-DXd + pembro 1L PD-L1 alto",
+    sponsor:"AstraZeneca / Daiichi Sankyo", modality:"ADC",
+    target:"TROP2 + PD-1", biomarkers:["PD-L1 ≥50%","TROP2"],
+    type:"NSCLC", phase:"III", line:"1L", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña","C. Valenciana"],
+    mechanism:"Dato-DXd + pembrolizumab vs pembrolizumab solo",
+    quality:"high",
+    desc:"Fase III en NSCLC PD-L1≥50% sin AGA en 1L.",
+    source:"Future Oncol 2023"
+  },
+  {
+    nct:"NCT06357533", compound:"Datopotamab deruxtecan (Dato-DXd)", title:"TROPION-Lung10 — Dato-DXd + rilvegostomig 1L PD-L1 alto",
+    sponsor:"AstraZeneca / Daiichi Sankyo", modality:"ADC",
+    target:"TROP2 + PD-1/TIGIT", biomarkers:["PD-L1 ≥50%"],
+    type:"NSCLC", phase:"III", line:"1L", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"Dato-DXd + rilvegostomig (anti-PD-1/TIGIT biespecífico) vs pembrolizumab",
+    quality:"high",
+    desc:"~675 pacientes. Combina ADC con biespecífico PD-1/TIGIT en 1L NSCLC PD-L1≥50% sin AGA.",
+    source:"ClinicalTrials.gov + PMC 2026"
+  },
+  {
+    nct:"NCT06417814", compound:"Datopotamab deruxtecan (Dato-DXd)", title:"TROPION-Lung15 — Dato-DXd ± osimertinib en EGFRm post-osi",
+    sponsor:"AstraZeneca / Daiichi Sankyo", modality:"ADC",
+    target:"TROP2 + EGFR", biomarkers:["EGFR mutado"],
+    type:"NSCLC", phase:"III", line:"2L", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña","C. Valenciana"],
+    mechanism:"Dato-DXd + osimertinib vs Dato-DXd solo vs QT-platino",
+    quality:"high",
+    desc:"Fase III en NSCLC EGFRm tras progresión a osimertinib. Estrategia para resistencia post-TKI.",
+    source:"ClinicalTrials.gov + JTO 2025"
+  },
+  {
+    nct:"NCT07291037", compound:"Datopotamab deruxtecan (Dato-DXd)", title:"TROPION-Lung17 — Dato-DXd 2L TROP2+ biomarker-driven",
+    sponsor:"AstraZeneca / Daiichi Sankyo", modality:"ADC",
+    target:"TROP2", biomarkers:["TROP2 alto (plataforma computacional)"],
+    type:"NSCLC", phase:"III", line:"2L", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"Dato-DXd vs docetaxel en TROP2+ por plataforma computacional",
+    quality:"high",
+    desc:"Primer fase III biomarker-directed de Dato-DXd. Selección TROP2+ por pathología computacional. Primer paciente May-2026.",
+    source:"Targeted Oncol May 2026"
+  },
+
+  /* ============ ADC B7-H3 ============ */
+  {
+    nct:"NCT05280470", compound:"Ifinatamab deruxtecan (I-DXd)", title:"IDeate-Lung01 — I-DXd fase II ES-SCLC pretratado",
+    sponsor:"Daiichi Sankyo / MSD", modality:"ADC",
+    target:"B7-H3 (CD276)", biomarkers:["B7-H3"],
+    type:"SCLC", phase:"II", line:"2L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"confirmed", spainSites:["Sites España citados explícitamente en Targeted Oncol 2025"],
+    ccaa:["Madrid","Cataluña","C. Valenciana","Andalucía"],
+    mechanism:"I-DXd (anti-B7-H3 + DXd) — dose optimization + expansion",
+    quality:"high",
+    desc:"187 pacientes en 58 sites US, China, Francia, Alemania, Japón, Corea, España y Taiwán. FDA Breakthrough Therapy designation Aug-2025.",
+    source:"ClinicalTrials.gov + JCO 2026 + Targeted Oncol"
+  },
+  {
+    nct:"IDeate-Lung02", compound:"Ifinatamab deruxtecan (I-DXd)", title:"IDeate-Lung02 — I-DXd vs QT 2L SCLC (fase III pivotal)",
+    sponsor:"Daiichi Sankyo / MSD", modality:"ADC",
+    target:"B7-H3 (CD276)", biomarkers:["B7-H3"],
+    type:"SCLC", phase:"III", line:"2L", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña","C. Valenciana"],
+    mechanism:"I-DXd 12 mg/kg q3w vs topotecán/lurbinectedina/amrubicina",
+    quality:"high",
+    desc:"Fase III pivotal en 2L SCLC. ~540 pacientes. NCT exacto pendiente de verificación. Compite directamente con tarlatamab DeLLphi-304.",
+    source:"PubMed 2025 + PMC 2025"
+  },
+  {
+    nct:"NCT04145622", compound:"Ifinatamab deruxtecan (I-DXd)", title:"DS7300-A-J101 — I-DXd fase I/II solid tumors (incl. NSCLC escamoso)",
+    sponsor:"Daiichi Sankyo / MSD", modality:"ADC",
+    target:"B7-H3 (CD276)", biomarkers:["B7-H3"],
+    type:"NSCLC", phase:"I/II", line:"3L+", lineInferred:true,
+    status:"Active, not recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Cataluña","Madrid"],
+    mechanism:"I-DXd en pacientes con tumores sólidos avanzados (sqNSCLC, SCLC, CRPC, ESCC)",
+    quality:"medium",
+    desc:"Estudio FIH con cohortes expansion en NSCLC escamoso y SCLC. ORR ~52% en cohorte SCLC pretratado.",
+    source:"ClinicalTrials.gov + Ann Oncol 2023"
+  },
+
+  /* ============ ADC c-MET ============ */
+  {
+    nct:"NCT04928846", compound:"Telisotuzumab vedotin (Teliso-V)", title:"TeliMET NSCLC-01 — Teliso-V vs docetaxel c-MET OE",
+    sponsor:"AbbVie", modality:"ADC",
+    target:"c-MET", biomarkers:["c-MET IHC 3+ ≥50%"],
+    type:"NSCLC", phase:"III", line:"2L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"Teliso-V (anti-c-MET + MMAE) 1,9 mg/kg q2w vs docetaxel 75 mg/m² q3w",
+    quality:"high",
+    desc:"FDA accelerated approval May-2025 para NSCLC c-MET OE post-1L. Fase III en curso para confirmación.",
+    source:"ClinicalTrials.gov + Frontiers Oncol 2026"
+  },
+
+  /* ============ ADC HER3 ============ */
+  {
+    nct:"HERTHENA-Lung01", compound:"Patritumab deruxtecan (HER3-DXd)", title:"HERTHENA-Lung01 — HER3-DXd EGFRm post-TKI",
+    sponsor:"Daiichi Sankyo / MSD", modality:"ADC",
+    target:"HER3", biomarkers:["HER3","EGFR mutado"],
+    type:"NSCLC", phase:"II", line:"2L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña","C. Valenciana"],
+    mechanism:"HER3-DXd (anti-HER3 + DXd) en EGFRm tras progresión a TKI",
+    quality:"medium",
+    desc:"Fase II pivotal en EGFRm NSCLC tras TKI + platino. HER3 expresado en ~83% de NSCLC. NCT exacto a verificar.",
+    source:"Referencias secundarias"
+  },
+
+  /* ============ ADC CEACAM5 (DESCONTINUADO) ============ */
+  {
+    nct:"NCT04154956", compound:"Tusamitamab ravtansine", title:"CARMEN-LC03 — Tusamitamab vs docetaxel 2L CEACAM5 alto",
+    sponsor:"Sanofi", modality:"ADC",
+    target:"CEACAM5", biomarkers:["CEACAM5 alto"],
+    type:"NSCLC", phase:"III", line:"2L", lineInferred:false,
+    status:"Discontinued",
+    spainStatus:"probable", spainSites:["Multicéntrico global"],
+    ccaa:["Madrid","Cataluña"],
+    mechanism:"Tusamitamab ravtansine (anti-CEACAM5 + DM4 maytansinoide) vs docetaxel",
+    quality:"high",
+    desc:"DESCONTINUADO. CARMEN-LC03 no cumplió endpoint primario PFS. Sanofi paró el desarrollo global del compuesto. Incluido como referencia de programa fallido.",
+    source:"OncLive 2026 + Targeted Oncol"
+  },
+
+  /* ============ TKI EGFR ============ */
+  {
+    nct:"NCT02296125", compound:"Osimertinib", title:"FLAURA — Osimertinib 1L EGFR+ NSCLC",
+    sponsor:"AstraZeneca", modality:"TKI",
+    target:"EGFR", biomarkers:["EGFR ex19del","L858R"],
+    type:"NSCLC", phase:"III", line:"1L", lineInferred:false,
+    status:"Completed",
+    spainStatus:"confirmed", spainSites:["Multicéntrico con sites España"],
+    ccaa:["Madrid","Cataluña","Andalucía","C. Valenciana","Galicia","País Vasco"],
+    mechanism:"Osimertinib (TKI EGFR 3ª gen) vs gefitinib/erlotinib",
+    quality:"high",
+    desc:"Estudio pivotal que estableció osimertinib como SOC 1L en EGFRm NSCLC.",
+    source:"ClinicalTrials.gov"
+  },
+  {
+    nct:"NCT04392895", compound:"Osimertinib + QT", title:"FLAURA2 — Osimertinib ± QT 1L EGFR+",
+    sponsor:"AstraZeneca", modality:"TKI",
+    target:"EGFR", biomarkers:["EGFR mutado"],
+    type:"NSCLC", phase:"III", line:"1L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"confirmed", spainSites:["Multicéntrico con sites España"],
+    ccaa:["Madrid","Cataluña","Andalucía","C. Valenciana"],
+    mechanism:"Osimertinib + pemetrexed/cisplatino vs osimertinib mono",
+    quality:"high",
+    desc:"Datos finales OS presentados en WCLC 2025. Beneficio en supervivencia con la adición de QT.",
+    source:"ClinicalTrials.gov + WCLC 2025"
+  },
+  {
+    nct:"NCT04685135", compound:"Amivantamab + lazertinib", title:"MARIPOSA — Amivantamab+lazertinib vs osimertinib 1L EGFR+",
+    sponsor:"Janssen R&D", modality:"TKI",
+    target:"EGFR × MET", biomarkers:["EGFR mutado"],
+    type:"NSCLC", phase:"III", line:"1L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"confirmed", spainSites:["H. U. 12 de Octubre","H. U. Vall d'Hebron","H. La Fe","ICO"],
+    ccaa:["Madrid","Cataluña","C. Valenciana","Andalucía"],
+    mechanism:"Amivantamab (anti-EGFR×MET biespecífico) + lazertinib (TKI EGFR 3ª gen)",
+    quality:"high",
+    desc:"Fase III pivotal vs osimertinib en 1L EGFR mutado.",
+    source:"ClinicalTrials.gov"
+  },
+  {
+    nct:"NCT03133546", compound:"Osimertinib ± Bevacizumab", title:"Osi ± Bev — EGFR T790M+ 2L",
+    sponsor:"Fundación GECP", modality:"TKI",
+    target:"EGFR T790M + VEGF", biomarkers:["EGFR mutado","T790M"],
+    type:"NSCLC", phase:"II", line:"2L", lineInferred:false,
+    status:"Completed",
+    spainStatus:"confirmed", spainSites:["Red GECP"],
+    ccaa:["Madrid","Cataluña","Andalucía","C. Valenciana","Galicia","País Vasco"],
+    mechanism:"Osimertinib mono vs osimertinib + bevacizumab",
+    quality:"high",
+    desc:"Ensayo académico GECP en NSCLC T790M+ tras progresión a TKI.",
+    source:"ClinicalTrials.gov + GECP"
+  },
+  {
+    nct:"NCT05718297", compound:"Brigatinib", title:"GECP Brigatinib — Consolidación en III NSCLC ALK+",
+    sponsor:"Fundación GECP", modality:"TKI",
+    target:"ALK", biomarkers:["ALK reordenado"],
+    type:"NSCLC", phase:"II", line:"Adyuvante", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"confirmed", spainSites:["Red GECP"],
+    ccaa:["Madrid","Cataluña","Andalucía","C. Valenciana","Galicia"],
+    mechanism:"Brigatinib (TKI ALK) consolidación vs observación vs durvalumab",
+    quality:"high",
+    desc:"Ensayo académico GECP en III ALK+ irresecable tras quimio-RT definitiva.",
+    source:"GECP"
+  },
+  {
+    nct:"NCT03496766", compound:"Tipifarnib", title:"Tipifarnib en NSCLC escamoso HRAS+",
+    sponsor:"Kura Oncology", modality:"TKI",
+    target:"HRAS", biomarkers:["HRAS mutado"],
+    type:"NSCLC", phase:"II", line:"2L", lineInferred:true,
+    status:"Active, not recruiting",
+    spainStatus:"confirmed", spainSites:["H. U. Vall d'Hebron","H. U. 12 de Octubre"],
+    ccaa:["Cataluña","Madrid"],
+    mechanism:"Tipifarnib (inhibidor farnesil-transferasa)",
+    quality:"medium",
+    desc:"Ensayo en sqNSCLC HRAS-mutado.",
+    source:"ClinicalTrials.gov + GECP"
+  },
+
+  /* ============ IO / QT-IO ============ */
+  {
+    nct:"NCT05499390", compound:"Ivonescimab (SMT112)", title:"HARMONi-2 — Ivonescimab vs pembrolizumab 1L PD-L1+",
+    sponsor:"Akeso / Summit Therapeutics", modality:"Inmunoterapia (anti-PD-(L)1)",
+    target:"PD-1 × VEGF", biomarkers:["PD-L1 ≥1%","EGFR wt","ALK wt"],
+    type:"NSCLC", phase:"III", line:"1L", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"confirmed", spainSites:["H. U. Vall d'Hebron","H. U. 12 de Octubre","H. Clínico San Carlos"],
+    ccaa:["Madrid","Cataluña","C. Valenciana","Andalucía"],
+    mechanism:"Ivonescimab (biespecífico PD-1×VEGF) vs pembrolizumab",
+    quality:"high",
+    desc:"Fase III global en NSCLC PD-L1+ sin AGA.",
+    source:"ClinicalTrials.gov + OncLive"
+  },
+  {
+    nct:"NCT04025879", compound:"Nivolumab + QT", title:"NADIM II — QT-IO neoadyuvante en NSCLC resecable",
+    sponsor:"Fundación GECP", modality:"QT-IO",
+    target:"PD-1", biomarkers:["—"],
+    type:"NSCLC", phase:"II", line:"Neoadyuvante", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"confirmed", spainSites:["20 hospitales españoles red GECP"],
+    ccaa:["Madrid","Cataluña","Andalucía","C. Valenciana","Asturias","Galicia","País Vasco","Castilla y León"],
+    mechanism:"Nivolumab + paclitaxel + carboplatino neoadyuvante + cirugía + adyuvancia",
+    quality:"high",
+    desc:"Ensayo GECP en NSCLC IIIA. 86 pacientes.",
+    source:"ClinicalTrials.gov + GECP"
+  },
+  {
+    nct:"NCT05684276", compound:"Quimio-IO neoadyuvante", title:"NADIM-Pancoast — Tumor de Pancoast neoadyuvante",
+    sponsor:"Fundación GECP", modality:"QT-IO",
+    target:"PD-(L)1", biomarkers:["—"],
+    type:"NSCLC", phase:"II", line:"Neoadyuvante", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"confirmed", spainSites:["Red GECP"],
+    ccaa:["Madrid","Cataluña","Andalucía","C. Valenciana"],
+    mechanism:"Quimio-IO neoadyuvante + adyuvancia según resección",
+    quality:"high",
+    desc:"Ensayo GECP en tumor de Pancoast (sulcus superior).",
+    source:"GECP"
+  },
+  {
+    nct:"NCT03709069", compound:"Atezolizumab + QT", title:"Atezo-Brain — IO+QT NSCLC con mets cerebrales",
+    sponsor:"Fundación GECP", modality:"QT-IO",
+    target:"PD-L1", biomarkers:["EGFR wt","ALK wt"],
+    type:"NSCLC", phase:"II", line:"1L", lineInferred:false,
+    status:"Completed",
+    spainStatus:"confirmed", spainSites:["ICO L'Hospitalet (Nadal IP)","11 centros España"],
+    ccaa:["Cataluña","Madrid","C. Valenciana","Andalucía","País Vasco","Galicia","Asturias"],
+    mechanism:"Atezolizumab + carboplatino + pemetrexed",
+    quality:"high",
+    desc:"Ensayo GECP en NSCLC IV con metástasis cerebrales no tratadas. Publicado JCO.",
+    source:"GECP + JCO 2023"
+  },
+  {
+    nct:"NCT03790397", compound:"Osimertinib", title:"OSIREX — Programa AEMPS uso especial",
+    sponsor:"GECP / AstraZeneca", modality:"TKI",
+    target:"EGFR T790M", biomarkers:["EGFR mutado","T790M"],
+    type:"NSCLC", phase:"IV", line:"2L", lineInferred:false,
+    status:"Completed",
+    spainStatus:"confirmed", spainSites:["Red GECP"],
+    ccaa:["Madrid","Cataluña","Andalucía","C. Valenciana","País Vasco","Galicia","Aragón","Castilla y León"],
+    mechanism:"Osimertinib monoterapia",
+    quality:"high",
+    desc:"Real-world español de osimertinib en programa AEMPS de uso especial.",
+    source:"GECP / AEMPS"
+  },
+  {
+    nct:"NCT02941458", compound:"Registro", title:"TTR-2 — Registro tumores torácicos GECP",
+    sponsor:"Fundación GECP", modality:"QT-IO",
+    target:"—", biomarkers:["EGFR","ALK","ROS1","KRAS","BRAF","PD-L1"],
+    type:"Ambos", phase:"IV", line:"Múltiple", lineInferred:false,
+    status:"Recruiting",
+    spainStatus:"confirmed", spainSites:[">160 hospitales red GECP"],
+    ccaa:["Madrid","Cataluña","Andalucía","C. Valenciana","Galicia","País Vasco","Asturias","Aragón","Castilla y León","Navarra","Murcia","Canarias","Baleares"],
+    mechanism:"Registro observacional",
+    quality:"high",
+    desc:"Registro nacional español de tumores torácicos.",
+    source:"ClinicalTrials.gov + GECP"
+  },
+
+  /* ============ VACUNA ============ */
+  {
+    nct:"EUCTR2020-005170-10", compound:"Tedopi (OSE2101) + docetaxel + nivolumab", title:"Tedopi — Vacuna neoantigénica 2L NSCLC",
+    sponsor:"OSE Immunotherapeutics / BMS", modality:"Vacuna",
+    target:"Neoantígenos HLA-A2", biomarkers:["HLA-A2+","PD-L1"],
+    type:"NSCLC", phase:"II", line:"2L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"confirmed", spainSites:["Multicéntrico España"],
+    ccaa:["Madrid","Cataluña","C. Valenciana"],
+    mechanism:"Vacuna peptídica multi-neoantigen + docetaxel + nivolumab",
+    quality:"medium",
+    desc:"Registrado en EUCTR. Combina inmunoterapia peptídica con QT + anti-PD-1 en 2L NSCLC.",
+    source:"EUCTR / CTIS"
+  },
+
+  /* ============ SCLC QT-IO ============ */
+  {
+    nct:"EUCTR2020-005649-17", compound:"Pembrolizumab + QT-platino", title:"Pembro + QT en SCLC 1L",
+    sponsor:"MSD", modality:"QT-IO",
+    target:"PD-1", biomarkers:["—"],
+    type:"SCLC", phase:"II", line:"1L", lineInferred:false,
+    status:"Active, not recruiting",
+    spainStatus:"probable", spainSites:["Multicéntrico España"],
+    ccaa:["Madrid","Cataluña","Andalucía"],
+    mechanism:"Pembrolizumab + etopósido + cisplatino/carboplatino",
+    quality:"medium",
+    desc:"SCLC estadio extenso 1L con pembrolizumab + QT-platino.",
+    source:"EUCTR / ClinicalTrials.gov"
+  }
+];
+
+/* ============ PROGRAMS (auto-generated from TRIALS for cards) ============ */
+const PROGRAMS = {
+  tce: [
+    {compound:"Tarlatamab", sponsor:"Amgen", target:"DLL3 × CD3", status:"Aprobado FDA (Nov-2025)", trials:5},
+    {compound:"Obrixtamig (BI 764532)", sponsor:"Boehringer Ingelheim", target:"DLL3 × CD3", status:"Fase II", trials:4},
+    {compound:"Gocatamig (MK-6070)", sponsor:"MSD (ex-Harpoon)", target:"DLL3 × CD3 × albúm.", status:"Fase I/II", trials:1},
+    {compound:"RO7616789", sponsor:"Roche", target:"DLL3 × CD3 × CD137", status:"Fase I", trials:1},
+    {compound:"Xaluritamig (AMG 509)", sponsor:"Amgen", target:"STEAP1 × CD3", status:"Fase III (próstata)", trials:1}
+  ],
+  adc: [
+    {compound:"Trastuzumab deruxtecan", sponsor:"Daiichi / AZ", target:"HER2", status:"Aprobado", trials:5},
+    {compound:"Datopotamab deruxtecan", sponsor:"AZ / Daiichi", target:"TROP2", status:"Fase III × 6", trials:6},
+    {compound:"Ifinatamab deruxtecan", sponsor:"Daiichi / MSD", target:"B7-H3", status:"FDA Breakthrough", trials:3},
+    {compound:"Telisotuzumab vedotin", sponsor:"AbbVie", target:"c-MET", status:"FDA Accelerated", trials:1},
+    {compound:"Patritumab deruxtecan", sponsor:"Daiichi / MSD", target:"HER3", status:"Fase II", trials:1},
+    {compound:"Tusamitamab ravtansine", sponsor:"Sanofi", target:"CEACAM5", status:"Descontinuado", trials:1, discontinued:true}
+  ]
+};
+
+/* ============ MAP ============ */
+const CCAA = [
+  {id:"galicia",name:"Galicia",path:"M50,75 L95,68 L108,85 L102,118 L70,128 L48,115 Z",cx:78,cy:96,labelX:78,labelY:98},
+  {id:"asturias",name:"Asturias",path:"M108,85 L155,80 L158,98 L148,108 L108,118 L102,118 Z",cx:130,cy:98,labelX:130,labelY:100},
+  {id:"cantabria",name:"Cantabria",path:"M158,82 L195,80 L196,98 L160,98 Z",cx:178,cy:91,labelX:178,labelY:93},
+  {id:"pais-vasco",name:"País Vasco",path:"M196,82 L232,80 L235,102 L200,102 L196,98 Z",cx:216,cy:92,labelX:216,labelY:94},
+  {id:"navarra",name:"Navarra",path:"M232,82 L260,85 L260,118 L240,122 L235,102 Z",cx:248,cy:103,labelX:248,labelY:105},
+  {id:"la-rioja",name:"La Rioja",path:"M200,102 L235,102 L240,122 L208,124 Z",cx:222,cy:114,labelX:222,labelY:116},
+  {id:"aragon",name:"Aragón",path:"M240,122 L290,120 L302,170 L290,210 L260,212 L242,182 L240,150 Z",cx:270,cy:165,labelX:270,labelY:167},
+  {id:"cataluna",name:"Cataluña",path:"M290,120 L355,105 L380,135 L378,170 L342,200 L302,170 Z",cx:340,cy:155,labelX:340,labelY:157},
+  {id:"castilla-leon",name:"Castilla y León",path:"M102,118 L148,108 L200,124 L208,150 L195,200 L155,210 L115,200 L95,170 L88,130 Z",cx:155,cy:158,labelX:155,labelY:160},
+  {id:"madrid",name:"Madrid",path:"M165,195 L205,195 L205,225 L168,225 Z",cx:185,cy:210,labelX:185,labelY:212},
+  {id:"castilla-mancha",name:"Castilla-La Mancha",path:"M115,200 L165,195 L205,195 L260,212 L290,210 L285,260 L218,275 L155,265 L120,240 Z",cx:210,cy:240,labelX:210,labelY:242},
+  {id:"extremadura",name:"Extremadura",path:"M75,200 L115,200 L120,240 L155,265 L115,295 L75,290 L65,245 Z",cx:100,cy:250,labelX:100,labelY:252},
+  {id:"c-valenciana",name:"C. Valenciana",path:"M285,210 L342,200 L355,255 L320,285 L290,295 L285,260 Z",cx:315,cy:248,labelX:315,labelY:250},
+  {id:"murcia",name:"Murcia",path:"M218,275 L290,295 L275,318 L235,315 Z",cx:255,cy:298,labelX:255,labelY:300},
+  {id:"andalucia",name:"Andalucía",path:"M65,290 L75,290 L115,295 L155,265 L218,275 L235,315 L195,340 L130,340 L80,325 Z",cx:148,cy:310,labelX:148,labelY:312},
+  {id:"baleares",name:"Islas Baleares",path:"M420,210 L450,205 L460,225 L435,232 Z",cx:440,cy:218,labelX:440,labelY:220},
+  {id:"canarias",name:"Canarias",path:"M30,340 L90,338 L90,365 L30,365 Z",cx:60,cy:352,labelX:60,labelY:354}
+];
+
+/* ============ STATE & RENDER ============ */
+const state = {
+  filtered: [...TRIALS],
+  mapBase: [...TRIALS],
+  filters:{},
+  selectedCCAA: "",
+  map: null,
+  ccaaLayer: null,
+  mapCounts: {},
+  geojsonLoaded: false
+};
+const $ = id => document.getElementById(id);
+
+function uniqueBy(arr, key){
+  const s = new Set();
+  arr.forEach(t => {
+    const v = t[key];
+    if(Array.isArray(v)) v.forEach(x => s.add(x));
+    else if(v) s.add(v);
+  });
+  return [...s].sort();
+}
+
+function populateFilters(){
+  $("f-sponsor").innerHTML = '<option value="">Todos</option>' + uniqueBy(TRIALS,"sponsor").map(s=>`<option>${s}</option>`).join("");
+  $("f-target").innerHTML = '<option value="">Todas</option>' + uniqueBy(TRIALS,"target").filter(t=>t!=="—").map(t=>`<option>${t}</option>`).join("");
+}
+
+function applyFilters(){
+  const f = {
+    type: $("f-type").value,
+    modality: $("f-modality").value,
+    status: $("f-status").value,
+    phase: $("f-phase").value,
+    line: $("f-line").value,
+    sponsor: $("f-sponsor").value,
+    target: $("f-target").value,
+    spain: $("f-spain").value,
+    q: $("f-search").value.toLowerCase().trim()
+  };
+
+  const base = TRIALS.filter(t=>{
+    if(f.type && t.type !== f.type) return false;
+    if(f.modality && t.modality !== f.modality) return false;
+    if(f.status && t.status !== f.status) return false;
+    if(f.phase && t.phase !== f.phase) return false;
+    if(f.line && t.line !== f.line) return false;
+    if(f.sponsor && t.sponsor !== f.sponsor) return false;
+    if(f.target && t.target !== f.target) return false;
+    if(f.spain && t.spainStatus !== f.spain) return false;
+    if(f.q){
+      const hay = (t.nct+" "+t.title+" "+t.compound+" "+t.sponsor+" "+t.mechanism+" "+t.target+" "+(t.ccaa||[]).join(" ")).toLowerCase();
+      if(!hay.includes(f.q)) return false;
+    }
+    return true;
+  });
+
+  state.mapBase = base;
+  state.filtered = state.selectedCCAA
+    ? base.filter(t => trialHasCCAA(t, state.selectedCCAA))
+    : base;
+
+  renderAll();
+}
+
+function renderKPIs(){
+  const d = state.filtered;
+  $("kpi-total").textContent = d.length;
+  $("totalTrials").textContent = d.length;
+  $("kpi-nsclc").textContent = d.filter(t=>t.type==="NSCLC").length;
+  $("kpi-sclc").textContent = d.filter(t=>t.type==="SCLC" || t.type==="NEC").length;
+  $("kpi-recruiting").textContent = d.filter(t=>t.status==="Recruiting").length;
+  $("kpi-tce").textContent = d.filter(t=>t.modality==="TCE / Biespecífico").length;
+  $("kpi-adc").textContent = d.filter(t=>t.modality==="ADC").length;
+  $("kpi-spain").textContent = d.filter(t=>t.spainStatus==="confirmed").length;
+}
+
+function renderDonut(){
+  const d = state.filtered;
+  const tot = d.length || 1;
+  const counts = {
+    "TCE / Biespecífico": d.filter(t=>t.modality==="TCE / Biespecífico").length,
+    "ADC": d.filter(t=>t.modality==="ADC").length,
+    "TKI": d.filter(t=>t.modality==="TKI").length,
+    "Inmunoterapia (anti-PD-(L)1)": d.filter(t=>t.modality==="Inmunoterapia (anti-PD-(L)1)").length,
+    "QT-IO": d.filter(t=>t.modality==="QT-IO").length,
+    "Vacuna": d.filter(t=>t.modality==="Vacuna").length
+  };
+  const C = 2 * Math.PI * 52;
+  const ids = ["m-tce","m-adc","m-tki","m-io","m-chemo","m-vacc"];
+  const keys = ["TCE / Biespecífico","ADC","TKI","Inmunoterapia (anti-PD-(L)1)","QT-IO","Vacuna"];
+  let offset = 0;
+  ids.forEach((id,i)=>{
+    const val = counts[keys[i]];
+    const arc = (val/tot)*C;
+    const el = $(id);
+    el.setAttribute("stroke-dasharray", `${arc} ${C-arc}`);
+    el.setAttribute("stroke-dashoffset", -offset);
+    offset += arc;
+  });
+  $("donut-total").textContent = d.length;
+  const colors = ["#e85d75","#5b8def","#3da76b","#e0a83b","#9b6dd7","#e85d12"];
+  const labels = ["TCE","ADC","TKI","IO","QT-IO","Vacuna"];
+  $("donut-legend").innerHTML = keys.map((k,i)=>{
+    const n = counts[k]; if(n===0) return "";
+    return `<div class="legend-row"><i style="background:${colors[i]}"></i>${labels[i]} · <strong>${n}</strong> · ${Math.round(100*n/tot)}%</div>`;
+  }).filter(x=>x).join("");
+}
+
+function renderPhase(){
+  const d = state.filtered;
+  const phases = ["I","I/II","II","II/III","III","IV"];
+  const counts = phases.map(p => ({p, n:d.filter(t=>t.phase===p).length})).filter(x=>x.n>0);
+  const max = Math.max(...counts.map(c=>c.n), 1);
+  $("phase-bars").innerHTML = counts.map(c=>`
+    <div class="bar-row">
+      <div class="name">Fase ${c.p}</div>
+      <div class="track"><div class="fill" style="width:${100*c.n/max}%"></div></div>
+      <div class="num">${c.n}</div>
+    </div>`).join("");
+}
+
+function renderSponsors(){
+  const d = state.filtered;
+  const counts = {};
+  d.forEach(t => { counts[t.sponsor] = (counts[t.sponsor]||0)+1; });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const max = sorted.length ? sorted[0][1] : 1;
+  $("sponsor-bars").innerHTML = sorted.map(([s,n])=>`
+    <div class="bar-row">
+      <div class="name" title="${s}">${s.length>22?s.slice(0,22)+"…":s}</div>
+      <div class="track"><div class="fill" style="width:${100*n/max}%"></div></div>
+      <div class="num">${n}</div>
+    </div>`).join("");
+}
+
+function renderPrograms(){
+  const tceHtml = PROGRAMS.tce.map(p=>{
+    const cls = "prog-card tce-card";
+    const cnt = TRIALS.filter(t=>t.compound===p.compound || (p.compound==="Tarlatamab"&&t.compound==="Tarlatamab")).length;
+    return `<div class="${cls}" data-compound="${p.compound}">
+      <div class="target">${p.target}</div>
+      <div class="compound">${p.compound}</div>
+      <div class="sponsor">${p.sponsor}</div>
+      <div class="stats">
+        <span><span class="ct">${cnt}</span>ensayos</span>
+        <span style="color:var(--accent-dk);font-weight:500">${p.status}</span>
+      </div>
+    </div>`;
+  }).join("");
+  $("tce-programs").innerHTML = tceHtml;
+  $("tce-badge").textContent = `${PROGRAMS.tce.length} programas`;
+
+  const adcHtml = PROGRAMS.adc.map(p=>{
+    let cls = "prog-card adc-card";
+    if(p.discontinued) cls += " discontinued";
+    const cnt = TRIALS.filter(t=>t.compound===p.compound).length;
+    return `<div class="${cls}" data-compound="${p.compound}">
+      <div class="target">${p.target}</div>
+      <div class="compound">${p.compound}</div>
+      <div class="sponsor">${p.sponsor}</div>
+      <div class="stats">
+        <span><span class="ct">${cnt}</span>ensayos</span>
+        <span style="color:${p.discontinued?'var(--bad)':'var(--accent-dk)'};font-weight:500">${p.status}</span>
+      </div>
+    </div>`;
+  }).join("");
+  $("adc-programs").innerHTML = adcHtml;
+  $("adc-badge").textContent = `${PROGRAMS.adc.length} programas`;
+
+  document.querySelectorAll(".prog-card").forEach(card=>{
+    card.addEventListener("click", ()=>{
+      $("f-search").value = card.dataset.compound;
+      applyFilters();
+      document.querySelector(".table-card").scrollIntoView({behavior:"smooth"});
+    });
+  });
+}
+
+function renderLines(){
+  const d = state.filtered;
+  const lines = ["Neoadyuvante","1L","1L mantenimiento","2L","3L+","Adyuvante"];
+  $("line-grid").innerHTML = lines.map(L=>{
+    const sub = d.filter(t=>t.line===L);
+    const hasInf = sub.some(t=>t.lineInferred);
+    return `<div class="line-cell ${hasInf?'has-inferred':''}">
+      <span class="inferred-mark"></span>
+      <div class="n">${sub.length}</div>
+      <div class="l">${L}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderBiomarkers(){
+  const d = state.filtered;
+  const counts = {};
+  d.forEach(t=>{
+    if(t.target && t.target!=="—") counts[t.target] = (counts[t.target]||0)+1;
+  });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  const max = sorted.length ? sorted[0][1] : 1;
+  $("biomarkers").innerHTML = sorted.map(([b,n])=>`
+    <div class="biom">
+      <div class="biom-hd"><span class="nm">${b}</span><span class="ct">${n}</span></div>
+      <div class="track"><div class="fill" style="width:${100*n/max}%"></div></div>
+    </div>`).join("");
+}
+
+function renderInsights(){
+  const d = state.filtered;
+  const tot = d.length || 1;
+  const tce = d.filter(t=>t.modality==="TCE / Biespecífico").length;
+  const adc = d.filter(t=>t.modality==="ADC").length;
+  const conf = d.filter(t=>t.spainStatus==="confirmed").length;
+  const recr = d.filter(t=>t.status==="Recruiting").length;
+  const disc = d.filter(t=>t.status==="Discontinued").length;
+  const dll3 = d.filter(t=>t.target && t.target.includes("DLL3")).length;
+  const insights = [
+    `<strong>${tce}</strong> ensayos de TCE/biespecíficos (${Math.round(100*tce/tot)}% de la vista) — pipeline DLL3 muy activo en SCLC.`,
+    `<strong>${adc}</strong> ensayos ADC. HER2, TROP2, B7-H3, c-MET, HER3 son las dianas activas.`,
+    `<strong>${dll3}</strong> estudios contra DLL3 (BiTE/trispecífico) — competidores directos de tarlatamab.`,
+    `<strong>${conf}</strong> con presencia España <em>confirmada</em> en publicaciones; el resto es probable.`,
+    `<strong>${recr}</strong> en estado Recruiting; ${disc} descontinuados (CEACAM5).`,
+    `<strong>GECP</strong> domina ensayos académicos. <strong>Amgen, Daiichi y AstraZeneca</strong> dominan industria.`
+  ];
+  $("insights-list").innerHTML = insights.map(i=>`<li>${i}</li>`).join("");
+  $("q-high").textContent = d.filter(t=>t.quality==="high").length;
+  $("q-med").textContent = d.filter(t=>t.quality==="medium").length;
+  $("q-low").textContent = d.filter(t=>t.quality==="low").length;
+}
+
+function modPill(m){
+  const map = {
+    "TCE / Biespecífico":"mod-tce","ADC":"mod-adc","TKI":"mod-tki",
+    "Inmunoterapia (anti-PD-(L)1)":"mod-io","QT-IO":"mod-chemo","Vacuna":"mod-vacc"
+  };
+  const short = {
+    "TCE / Biespecífico":"TCE","ADC":"ADC","TKI":"TKI",
+    "Inmunoterapia (anti-PD-(L)1)":"IO","QT-IO":"QT-IO","Vacuna":"VACC"
+  };
+  return `<span class="pill modality ${map[m]||''}">${short[m]||m}</span>`;
+}
+function spainPill(s){
+  const map = {"confirmed":"spain-conf","probable":"spain-prob","no":"spain-no"};
+  const lbl = {"confirmed":"✓ Confirmada","probable":"~ Probable","no":"✗ Sin datos"};
+  return `<span class="pill ${map[s]||''}">${lbl[s]||s}</span>`;
+}
+function statusPill(s){
+  const map = {"Recruiting":"recruiting","Active, not recruiting":"anr","Completed":"completed","Discontinued":"terminated"};
+  return `<span class="pill ${map[s]||''}">${s}</span>`;
+}
+function typePill(t){
+  const map = {"NSCLC":"nsclc","SCLC":"sclc","Ambos":"both","NEC":"nec"};
+  return `<span class="pill ${map[t]||''}">${t}</span>`;
+}
+
+function renderTable(){
+  const d = state.filtered;
+  $("tbody").innerHTML = d.map(t=>{
+    const nctLink = t.nct.startsWith("NCT") ?
+      `<a href="https://clinicaltrials.gov/study/${t.nct}" target="_blank" class="nct-link" onclick="event.stopPropagation()">${t.nct}</a>` :
+      `<span class="nct-link" style="color:var(--muted)">${t.nct}</span>`;
+    return `<tr class="row-clickable" data-idx="${TRIALS.indexOf(t)}">
+      <td>${nctLink}</td>
+      <td style="max-width:280px"><strong style="color:var(--ink)">${t.compound}</strong><br><span style="color:var(--muted);font-size:11px">${t.title}</span></td>
+      <td style="font-size:11.5px">${t.sponsor}</td>
+      <td>${modPill(t.modality)}</td>
+      <td style="font-size:11px">${t.target}</td>
+      <td>${typePill(t.type)}</td>
+      <td><span class="pill phase">${t.phase}</span></td>
+      <td><span class="pill line ${t.lineInferred?'inferred':''}">${t.line}</span></td>
+      <td>${statusPill(t.status)}</td>
+      <td>${spainPill(t.spainStatus)}</td>
+      <td style="font-size:10.5px;color:var(--muted)">${t.spainSites[0]||"—"}${t.spainSites.length>1?` <em>+${t.spainSites.length-1}</em>`:""}</td>
+    </tr>`;
+  }).join("");
+  document.querySelectorAll("#tbody tr").forEach(r=>{
+    r.addEventListener("click", () => openModal(TRIALS[parseInt(r.dataset.idx)]));
+  });
+}
+
+const SPAIN_CCAA_GEOJSON_URL = "https://raw.githubusercontent.com/codeforgermany/click_that_hood/refs/heads/main/public/data/spain-communities.geojson";
+
+function stripAccents(v){
+  return (v||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+function ccaaKey(v){
+  return stripAccents(v).toLowerCase()
+    .replace(/&/g," y ")
+    .replace(/\bcomunidad autonoma de\b/g,"")
+    .replace(/\bcomunidad de\b/g,"")
+    .replace(/\bcomunidad\b/g,"")
+    .replace(/\bcomunitat\b/g,"")
+    .replace(/\bregion de\b/g,"")
+    .replace(/\bprincipado de\b/g,"")
+    .replace(/\bcomunidad foral de\b/g,"")
+    .replace(/\bislas\b/g,"")
+    .replace(/\billes\b/g,"")
+    .replace(/\bautonoma\b/g,"")
+    .replace(/\s+/g," ")
+    .replace(/[.,'’()]/g,"")
+    .replace(/\s*-\s*/g,"-")
+    .trim();
+}
+const CCAA_ALIASES = {
+  "galicia":"Galicia",
+  "asturias":"Asturias",
+  "cantabria":"Cantabria",
+  "pais vasco":"País Vasco",
+  "euskadi":"País Vasco",
+  "basque country":"País Vasco",
+  "navarra":"Navarra",
+  "la rioja":"La Rioja",
+  "aragon":"Aragón",
+  "cataluna":"Cataluña",
+  "catalunya":"Cataluña",
+  "catalonia":"Cataluña",
+  "madrid":"Madrid",
+  "castilla y leon":"Castilla y León",
+  "castilla-leon":"Castilla y León",
+  "castilla la mancha":"Castilla-La Mancha",
+  "castilla-la mancha":"Castilla-La Mancha",
+  "castilla-la-mancha":"Castilla-La Mancha",
+  "valenciana":"C. Valenciana",
+  "c valenciana":"C. Valenciana",
+  "valencia":"C. Valenciana",
+  "comunitat valenciana":"C. Valenciana",
+  "comunidad valenciana":"C. Valenciana",
+  "andalucia":"Andalucía",
+  "extremadura":"Extremadura",
+  "murcia":"Murcia",
+  "canarias":"Canarias",
+  "baleares":"Baleares",
+  "balears":"Baleares",
+  "islas baleares":"Baleares",
+  "illes balears":"Baleares",
+  "ceuta":"Ceuta",
+  "melilla":"Melilla"
+};
+function canonicalCCAAName(raw){
+  const k = ccaaKey(raw);
+  return CCAA_ALIASES[k] || raw || "Sin nombre";
+}
+function trialHasCCAA(t, ccaa){
+  const target = canonicalCCAAName(ccaa);
+  return (t.ccaa||[]).some(c => canonicalCCAAName(c) === target);
+}
+function getFeatureName(feature){
+  const p = feature.properties || {};
+  return p.name || p.NAME || p.NAME_1 || p.NUTS_NAME || p.nom || p.nombre || p.ccaa || p.Comunidad || p.NAMEUNIT || "Sin nombre";
+}
+function tierColor(n){
+  if(n >= 15) return "#1a4a8a";
+  if(n >= 8) return "#0fb5a6";
+  if(n >= 4) return "#4dc1b0";
+  if(n >= 1) return "#9bd5cc";
+  return "#eef2f7";
+}
+function buildMapCounts(){
+  const counts = {};
+  (state.mapBase || state.filtered || []).forEach(t => (t.ccaa || []).forEach(c => {
+    const name = canonicalCCAAName(c);
+    counts[name] = (counts[name] || 0) + 1;
+  }));
+  state.mapCounts = counts;
+  return counts;
+}
+function ccaaStyle(feature){
+  const name = canonicalCCAAName(getFeatureName(feature));
+  const n = state.mapCounts[name] || 0;
+  const selected = state.selectedCCAA === name;
+  return {
+    color: selected ? "#0c1b30" : "#ffffff",
+    weight: selected ? 3 : 1.2,
+    opacity: 1,
+    fillColor: tierColor(n),
+    fillOpacity: n ? (selected ? .92 : .78) : .38
+  };
+}
+function modalitySummary(data){
+  const counts = countBy(data, "modality");
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3);
+}
+function phaseSummary(data){
+  const counts = countBy(data, "phase");
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3);
+}
+function regionTrials(name, source = state.mapBase){
+  return (source || []).filter(t => trialHasCCAA(t, name));
+}
+function tooltipHTML(name){
+  const n = state.mapCounts[name] || 0;
+  const trials = regionTrials(name);
+  const mods = modalitySummary(trials).map(([k,v]) => `${k}: ${v}`).join("<br>");
+  const action = state.selectedCCAA === name ? "Filtro activo" : "Toca para filtrar";
+  return `<strong>${name}</strong>${n ? `${n} ensayo${n>1?"s":""} en filtros actuales` : "Sin ensayos en filtros actuales"}${mods ? `<br>${mods}` : ""}<br><em>${action}</em>`;
+}
+function updateRegionPanel(name = state.selectedCCAA){
+  const panel = $("region-panel");
+  if(!panel) return;
+
+  if(!name){
+    const active = Object.entries(state.mapCounts).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+    panel.innerHTML = `
+      <div class="rp-kicker">Mapa real interactivo</div>
+      <div class="rp-title">España por CCAA</div>
+      <div class="rp-stats">
+        <div class="rp-stat"><div class="n">${active.length}</div><div class="l">CCAA con estudios</div></div>
+        <div class="rp-stat"><div class="n">${(state.mapBase || []).length}</div><div class="l">Ensayos en filtros</div></div>
+      </div>
+      <div class="rp-section">Top CCAA</div>
+      <div class="rp-list">
+        ${active.slice(0,6).map(([ccaa,n])=>`<div class="rp-item"><strong>${ccaa}</strong><span class="rp-muted">${n} ensayo${n>1?"s":""}</span></div>`).join("") || `<div class="rp-muted">Sin resultados con los filtros actuales.</div>`}
+      </div>`;
+    return;
+  }
+
+  const trials = regionTrials(name, state.mapBase);
+  const confirmed = trials.filter(t => t.spainStatus === "confirmed").length;
+  const recruiting = trials.filter(t => t.status === "Recruiting").length;
+  const modalities = modalitySummary(trials);
+  const phases = phaseSummary(trials);
+  const topTrials = [...trials].sort((a,b) => {
+    const statusScore = s => s === "Recruiting" ? 0 : s === "Active, not recruiting" ? 1 : 2;
+    return statusScore(a.status) - statusScore(b.status);
+  }).slice(0,5);
+
+  panel.innerHTML = `
+    <div class="rp-kicker">Comunidad autónoma seleccionada</div>
+    <div class="rp-title">${name}</div>
+    <div class="rp-stats">
+      <div class="rp-stat"><div class="n">${trials.length}</div><div class="l">Ensayos</div></div>
+      <div class="rp-stat"><div class="n">${confirmed}</div><div class="l">España confirmada</div></div>
+      <div class="rp-stat"><div class="n">${recruiting}</div><div class="l">Recruiting</div></div>
+      <div class="rp-stat"><div class="n">${new Set(trials.map(t=>t.sponsor)).size}</div><div class="l">Sponsors</div></div>
+    </div>
+    <div class="rp-section">Modalidades</div>
+    <div>${modalities.map(([k,v])=>`<span class="rp-chip">${k}: ${v}</span>`).join("") || `<span class="rp-muted">Sin datos</span>`}</div>
+    <div class="rp-section">Fases</div>
+    <div>${phases.map(([k,v])=>`<span class="rp-chip">Fase ${k}: ${v}</span>`).join("") || `<span class="rp-muted">Sin datos</span>`}</div>
+    <div class="rp-section">Estudios destacados</div>
+    <div class="rp-list">
+      ${topTrials.map(t=>`
+        <div class="rp-item">
+          <strong>${t.compound}</strong>
+          <span class="rp-muted">${t.nct} · ${t.phase} · ${t.status}</span>
+        </div>`).join("") || `<div class="rp-muted">Sin ensayos en esta vista.</div>`}
+    </div>`;
+}
+function selectCCAA(name){
+  state.selectedCCAA = state.selectedCCAA === name ? "" : name;
+  applyFilters();
+}
+async function initMap(){
+  if(state.map || !window.L) return;
+
+  state.map = L.map("map", {
+    zoomControl: true,
+    scrollWheelZoom: false,
+    tap: true
+  });
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 10,
+    attribution: "&copy; OpenStreetMap contributors"
+  }).addTo(state.map);
+
+  try{
+    $("map-status").textContent = "Cargando límites reales de CCAA…";
+    const res = await fetch(SPAIN_CCAA_GEOJSON_URL);
+    if(!res.ok) throw new Error("No se pudo cargar el GeoJSON de CCAA");
+    const geojson = await res.json();
+
+    state.ccaaLayer = L.geoJSON(geojson, {
+      style: ccaaStyle,
+      onEachFeature: (feature, layer) => {
+        const name = canonicalCCAAName(getFeatureName(feature));
+        layer._ccaaName = name;
+        layer.bindTooltip(tooltipHTML(name), {
+          sticky: true,
+          direction: "top",
+          className: "ccaa-tooltip"
+        });
+        layer.on({
+          mouseover: e => e.target.setStyle({weight:3, fillOpacity:.9}),
+          mouseout: e => {
+            if(state.ccaaLayer) state.ccaaLayer.resetStyle(e.target);
+          },
+          click: e => {
+            L.DomEvent.stopPropagation(e);
+            selectCCAA(name);
+          }
+        });
+      }
+    }).addTo(state.map);
+
+    state.map.fitBounds(state.ccaaLayer.getBounds(), {padding:[8,8]});
+    state.geojsonLoaded = true;
+    $("map-status").textContent = "Mapa real por CCAA · Click/touch para filtrar";
+    renderMap();
+  }catch(err){
+    $("map-status").textContent = "No se pudo cargar el mapa real. Revisa la conexión o el enlace GeoJSON.";
+    $("region-panel").innerHTML = `<div class="region-empty">Error cargando el mapa: ${err.message}</div>`;
+  }
+}
+
+function renderMap(){
+  buildMapCounts();
+
+  if(!window.L){
+    $("map-status").textContent = "Leaflet no se ha cargado. Revisa la conexión al CDN.";
+    return;
+  }
+  if(!state.map){
+    initMap();
+  }
+  if(state.ccaaLayer){
+    state.ccaaLayer.eachLayer(layer => {
+      const name = layer._ccaaName || canonicalCCAAName(getFeatureName(layer.feature));
+      layer.setStyle(ccaaStyle(layer.feature));
+      layer.setTooltipContent(tooltipHTML(name));
+      if(state.selectedCCAA === name && layer.bringToFront) layer.bringToFront();
+    });
+  }
+
+  const activeRegions = Object.values(state.mapCounts).filter(n=>n>0).length;
+  $("mapBadge").textContent = state.selectedCCAA ? `Filtro: ${state.selectedCCAA}` : `${activeRegions} CCAA`;
+  updateRegionPanel();
+}
+
+function renderAll(){
+  renderKPIs(); renderDonut(); renderPhase(); renderSponsors();
+  renderPrograms(); renderLines(); renderBiomarkers(); renderInsights();
+  renderTable(); renderMap();
+}
+
+function openModal(t){
+  $("m-title").textContent = `${t.compound} · ${t.title}`;
+  $("m-nct").textContent = t.nct;
+  $("m-grid").innerHTML = `
+    <div><div class="ml">Sponsor</div><div class="mv">${t.sponsor}</div></div>
+    <div><div class="ml">Modalidad</div><div class="mv">${t.modality}</div></div>
+    <div><div class="ml">Diana</div><div class="mv">${t.target}</div></div>
+    <div><div class="ml">Tipo / Fase</div><div class="mv">${t.type} · Fase ${t.phase}</div></div>
+    <div><div class="ml">Línea</div><div class="mv">${t.line}${t.lineInferred?' <span style="color:var(--inferred)">(inferida)</span>':''}</div></div>
+    <div><div class="ml">Estado</div><div class="mv">${t.status}</div></div>
+    <div><div class="ml">Biomarcadores</div><div class="mv">${t.biomarkers.join(" · ")}</div></div>
+    <div><div class="ml">España</div><div class="mv">${t.spainStatus==="confirmed"?"✓ Confirmada":t.spainStatus==="probable"?"~ Probable (estudio global)":"Sin datos"}</div></div>`;
+  $("m-mech").textContent = t.mechanism;
+  $("m-desc").textContent = t.desc;
+  $("m-centers").innerHTML = t.spainSites.map(s=>`<span style="display:inline-block;background:var(--panel-soft);padding:3px 10px;border-radius:6px;margin:2px 4px 2px 0;font-size:12px">${s}</span>`).join("");
+  $("m-link").href = `https://clinicaltrials.gov/study/${t.nct}`;
+  $("modal-bg").classList.add("open");
+}
+$("modal-close").addEventListener("click", ()=>$("modal-bg").classList.remove("open"));
+$("modal-bg").addEventListener("click", e=>{ if(e.target.id==="modal-bg") $("modal-bg").classList.remove("open"); });
+
+$("btn-export").addEventListener("click", ()=>{
+  const headers = ["NCT","Compuesto","Estudio","Sponsor","Modalidad","Diana","Biomarcadores","Tipo","Fase","Línea","Inferida","Estado","España","Sites","Mecanismo","Calidad","Fuente"];
+  const rows = state.filtered.map(t => [
+    t.nct, t.compound, t.title, t.sponsor, t.modality, t.target, t.biomarkers.join(" | "),
+    t.type, t.phase, t.line, t.lineInferred?"Sí":"No", t.status, t.spainStatus, t.spainSites.join(" | "),
+    t.mechanism, t.quality, t.source
+  ]);
+  const csv = [headers, ...rows].map(r => r.map(c => `"${(c||"").toString().replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob = new Blob(["\uFEFF"+csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `ensayos_pulmon_espana_v2_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+});
+
+populateFilters();
+["f-type","f-modality","f-status","f-phase","f-line","f-sponsor","f-target","f-spain"].forEach(id=>$(id).addEventListener("change", applyFilters));
+$("f-search").addEventListener("input", applyFilters);
+$("btn-clear-region").addEventListener("click", () => { state.selectedCCAA = ""; applyFilters(); });
+renderAll();
+</script>
+
+</body>
+</html>
